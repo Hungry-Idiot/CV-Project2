@@ -9,6 +9,7 @@ Modules:
 import logging
 import math
 import os
+import sys
 
 # Avoid OpenMP runtime conflicts
 os.environ["KMP_DUPLICATE_LIB_OK"] = "True"
@@ -22,6 +23,12 @@ try:
         os.add_dll_directory(torch_lib_path)
 except ImportError:
     pass  # torch not available, CUDA DLL setup skipped
+
+# Add project root to sys.path so `from src.xxx` works regardless of entry point
+_src_dir = os.path.dirname(os.path.abspath(__file__))
+_project_root = os.path.dirname(_src_dir)
+if _project_root not in sys.path:
+    sys.path.insert(0, _project_root)
 
 import cv2
 import numpy as np
