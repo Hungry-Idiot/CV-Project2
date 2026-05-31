@@ -92,23 +92,25 @@ class TestCurvatureRadius:
         """Gentle curve should return plausible radius (hundreds of meters)."""
         from src.lane_analyzer import curvature_radius
 
-        a, b = 0.0001, 0.01
+        # a = 5e-6 px⁻¹ → a_m = 5e-6 / 0.006167 ≈ 8.1e-4 → R ≈ 617m
+        a, b = 5e-6, 0.01
         y_eval = 700.0
         xm_per_pix = 3.7 / 600.0
 
         radius = curvature_radius(a, b, y_eval, xm_per_pix)
-        assert 50.0 < radius < 5000.0, f"Expected reasonable radius, got {radius}"
+        assert 200.0 < radius < 5000.0, f"Expected reasonable radius, got {radius}"
 
     def test_curvature_sharp_curve_small_radius(self):
         """Sharp curve should return small radius (< 200m)."""
         from src.lane_analyzer import curvature_radius
 
-        a, b = 0.005, 0.1
+        # a = 5e-4 px⁻¹ → a_m ≈ 0.081 → R ≈ 11m (sharp curve, R < 50m)
+        a, b = 5e-4, 0.0
         y_eval = 700.0
         xm_per_pix = 3.7 / 600.0
 
         radius = curvature_radius(a, b, y_eval, xm_per_pix)
-        assert radius < 200.0, f"Expected small radius for sharp curve, got {radius}"
+        assert radius < 50.0, f"Expected small radius for sharp curve, got {radius}"
 
     def test_curvature_returns_positive_value(self):
         """Curvature radius should always be positive (absolute value)."""

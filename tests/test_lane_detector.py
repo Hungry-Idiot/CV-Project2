@@ -26,8 +26,8 @@ class TestLetterbox:
         result, ratio, (dw, dh) = letterbox(img, new_shape=(640, 640))
 
         assert result.shape[:2] == (640, 640)
-        # Ratio should be 640/720 = 0.889 (fit shorter dimension)
-        assert ratio == pytest.approx(640.0 / 720.0)
+        # Width-limited: min(640/720, 640/1280) = 640/1280 = 0.5
+        assert ratio == pytest.approx(640.0 / 1280.0)
 
     def test_letterbox_maintains_aspect_ratio(self):
         """Output should maintain original aspect ratio (no stretching)."""
@@ -37,7 +37,8 @@ class TestLetterbox:
         result, ratio, (dw, dh) = letterbox(img, new_shape=(640, 640))
 
         assert result.shape[:2] == (640, 640)
-        assert ratio == pytest.approx(640.0 / 1080.0)
+        # Width-limited: min(640/1080, 640/1920) = 640/1920 = 1/3
+        assert ratio == pytest.approx(640.0 / 1920.0)
 
     def test_letterbox_adds_padding(self):
         """Letterbox should add padding to reach exact target size."""
