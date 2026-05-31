@@ -50,6 +50,17 @@ class TestLetterbox:
         # Padding should be non-zero (input is not square)
         assert dw > 0 or dh > 0
 
+    def test_letterbox_int_shape(self):
+        """Passing new_shape as int should be converted to (int, int)."""
+        from src.lane_detector import letterbox
+
+        img = np.zeros((480, 640, 3), dtype=np.uint8)
+        result, ratio, _ = letterbox(img, new_shape=320)
+
+        assert result.shape[:2] == (320, 320)
+        # Width-limited: min(320/480, 320/640) = 320/640 = 0.5
+        assert ratio == pytest.approx(320.0 / 640.0)
+
     def test_letterbox_padding_color(self):
         """Padding should be the specified color (default 114,114,114)."""
         from src.lane_detector import letterbox
