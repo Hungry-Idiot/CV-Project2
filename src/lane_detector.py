@@ -58,22 +58,28 @@ def preprocess_for_yolop(img_rgb):
     return img_tensor
 
 
-def create_roi_mask(width, height):
+def create_roi_mask(width, height, top_ratio=0.63, top_left=0.40,
+                     top_right=0.60, bottom_left=0.16, bottom_right=0.90):
     """Create trapezoid ROI mask for near-range lane clipping (p63 region).
 
     Args:
         width: Frame width in pixels.
         height: Frame height in pixels.
+        top_ratio: Height ratio where trapezoid narrows (default 0.63).
+        top_left: Width ratio at top-left narrow point.
+        top_right: Width ratio at top-right narrow point.
+        bottom_left: Width ratio at bottom-left.
+        bottom_right: Width ratio at bottom-right.
 
     Returns:
         Binary mask (height, width) of type uint8, 255 inside ROI.
     """
     roi_pts = np.array(
         [[
-            (int(width * 0.16), height),
-            (int(width * 0.40), int(height * 0.63)),
-            (int(width * 0.60), int(height * 0.63)),
-            (int(width * 0.90), height),
+            (int(width * bottom_left), height),
+            (int(width * top_left), int(height * top_ratio)),
+            (int(width * top_right), int(height * top_ratio)),
+            (int(width * bottom_right), height),
         ]],
         dtype=np.int32,
     )
@@ -105,7 +111,7 @@ def remove_padding_and_resize(mask, dw, dh, original_width, original_height):
     """Crop letterbox padding and resize mask to original frame size.
 
     Args:
-        mask: Binary mask of shape (640, 640).
+        mask: Binary mask (H, W) from YOLOP output, typically (640, 640).
         dw: Horizontal padding amount.
         dh: Vertical padding amount.
         original_width: Original frame width.
@@ -114,12 +120,13 @@ def remove_padding_and_resize(mask, dw, dh, original_width, original_height):
     Returns:
         Resized mask of shape (original_height, original_width), dtype uint8.
     """
+    mask_h, mask_w = mask.shape[:2]
     top = int(round(dh - 0.1))
     bottom = int(round(dh + 0.1))
     left = int(round(dw - 0.1))
     right = int(round(dw + 0.1))
 
-    cropped = mask[top : 640 - bottom, left : 640 - right]
+    cropped = mask[top : mask_h - bottom, left : mask_w - right]
     resized = cv2.resize(
         cropped.astype(np.uint8),
         (original_width, original_height),

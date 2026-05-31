@@ -1,10 +1,13 @@
 """Centralized configuration for autonomous driving perception pipeline."""
 
+from collections.abc import Sequence
+
 
 class Config:
     """All tunable parameters in one place.
 
     Each instance is independent — no shared mutable state.
+    All sequence attributes use immutable tuple types.
     """
 
     # Lane geometry
@@ -25,7 +28,7 @@ class Config:
     SMOOTHING_ALPHA: float = 0.3
 
     # YOLOP model
-    YOLOP_INPUT_SIZE: tuple = (640, 640)
+    YOLOP_INPUT_SIZE: tuple[int, int] = (640, 640)
 
     # Vehicle classes (COCO dataset IDs)
-    VEHICLE_CLASSES: list = [2, 3, 5, 7]  # car, motorcycle, bus, truck
+    VEHICLE_CLASSES: Sequence[int] = (2, 3, 5, 7)  # car, motorcycle, bus, truck

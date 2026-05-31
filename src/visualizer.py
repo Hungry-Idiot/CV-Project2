@@ -84,7 +84,16 @@ def draw_info_panel(
 
     overlay = frame.copy()
     panel_height = 30 + len(lines) * 30
-    cv2.rectangle(overlay, (20, 20), (420, panel_height), (0, 0, 0), -1)
+    # Dynamic width based on longest text line plus padding
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    font_scale = 0.8
+    thickness = 2
+    max_text_width = 0
+    for line in lines:
+        (tw, _), _ = cv2.getTextSize(line, font, font_scale, thickness)
+        max_text_width = max(max_text_width, tw)
+    panel_width = 40 + max_text_width + 20  # left padding + text + right padding
+    cv2.rectangle(overlay, (20, 20), (panel_width, panel_height), (0, 0, 0), -1)
     cv2.addWeighted(overlay, 0.6, frame, 0.4, 0, frame)
 
     for i, text in enumerate(lines):

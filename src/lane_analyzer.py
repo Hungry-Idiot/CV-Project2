@@ -32,6 +32,13 @@ def curvature_radius(a, b, y_eval, xm_per_pix):
 
     Formula: R = (1 + (2*a*y_eval + b)^2)^(3/2) / |2*a|
 
+    Note: This uses the image coordinate system where y increases from
+    top (far) to bottom (near). The polynomial x = a*y^2 + b*y + c is
+    fitted in pixel space. The curvature is then converted to meters
+    using xm_per_pix. For road-space curvature with y increasing forward,
+    a coordinate transform would be needed, but the current approach is
+    standard for camera-based lane curvature estimation (cf. Udacity SDC).
+
     Args:
         a: Quadratic coefficient in pixel space (x = a*y^2 + b*y + c).
         b: Linear coefficient in pixel space.
@@ -94,6 +101,11 @@ def find_lane_pixels(mask):
 
     Pixels in the left half are assigned to left lane,
     pixels in the right half to right lane.
+
+    Assumes the ego vehicle is approximately centered in the camera view
+    and the lane center is near the image midpoint. This simple split works
+    for highway scenarios but may misclassify pixels on sharp curves or
+    when the camera is offset from vehicle center.
 
     Args:
         mask: Binary lane segmentation mask (H, W) of type uint8.
